@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local generated data and runtime databases
+data/
+.env
+.env.*
+
+# VS Code and OS files
+.vscode/
+.DS_Store
+Thumbs.db

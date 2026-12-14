@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aureva — Clarity for every retail decision. Enterprise retail promotion optimization and inventory alignment platform." />
+  <title>Aureva — Clarity for every retail decision.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230b1220'/%3E%3Cpath d='M18 6L8 29h4.6l2.7-6.8h5.4L23.4 29H28L18 6z' fill='%23ffffff'/%3E%3Cpath d='M13.8 18.8L18 11.4l4.2 7.4h-8.4z' fill='%230b1220'/%3E%3Crect x='13.2' y='20' width='9.6' height='2.4' rx='1.2' fill='%23d4af5a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Authentication Gate -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+            <path d="M18 5L7.5 30H12.2L15.1 22.8H20.9L23.8 30H28.5L18 5Z" fill="#ffffff"/>
+            <path d="M13.5 19.2L18 11.4L22.5 19.2H13.5Z" fill="#0b1220"/>
+            <rect x="13.2" y="20.4" width="9.6" height="2.4" rx="1.2" fill="#d4af5a"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Aureva</h1>
+          <p class="tagline">Clarity for every retail decision.</p>
+        </div>
+      </div>
+      <p class="auth-subtitle">
+        Enterprise Retail Decision-Support Platform — Sign in to access role-governed promotion optimization, inventory alignment, and campaign approvals.
+      </p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" id="tab-btn-login" class="auth-tab active" role="tab" aria-selected="true" aria-controls="login-form">
+          Sign In
+        </button>
+        <button type="button" id="tab-btn-signup" class="auth-tab" role="tab" aria-selected="false" aria-controls="signup-form">
+          Create account
+        </button>
+      </div>
+
+      <form id="login-form" class="auth-form" role="tabpanel" aria-labelledby="tab-btn-login">
+        <label for="login-username">
+          Username or Email
+          <input type="text" id="login-username" placeholder="e.g. marketing or user@company.com" required autocomplete="username" />
+        </label>
+        <label for="login-password">
+          Password
+          <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password" />
+        </label>
+        <div id="login-error" class="alert alert-danger hidden" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <form id="signup-form" class="auth-form hidden" role="tabpanel" aria-labelledby="tab-btn-signup" novalidate>
+        <label for="signup-fullname">
+          Full Name
+          <input type="text" id="signup-fullname" placeholder="e.g. Priya Nair" required minlength="2" maxlength="120" autocomplete="name" />
+        </label>
+        <div class="auth-row-2">
+          <label for="signup-username">
+            Username
+            <input type="text" id="signup-username" placeholder="e.g. priya.nair" required minlength="3" maxlength="64" autocomplete="username" aria-describedby="signup-username-hint" />
+            <span id="signup-username-hint" class="field-hint">3–64 chars: letters, numbers, . _ -</span>
+          </label>
+          <label for="signup-email">
+            Work Email
+            <input type="email" id="signup-email" placeholder="priya@retail.com" required maxlength="160" autocomplete="email" />
+          </label>
+        </div>
+        <div class="auth-row-2">
+          <label for="signup-password">
+            Password
+            <input type="password" id="signup-password" placeholder="Min 8 characters" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="signup-password-hint" />
+            <span id="signup-password-hint" class="field-hint">8+ chars with upper, lower &amp; number</span>
+          </label>
+          <label for="signup-confirm-password">
+            Confirm Password
+            <input type="password" id="signup-confirm-password" placeholder="Re-enter password" required minlength="8" maxlength="128" autocomplete="new-password" />
+          </label>
+        </div>
+        <label for="signup-requested-role">
+          Requested Role
+          <select id="signup-requested-role">
+            <option value="business_analyst">Business Analyst (Default — Immediate Read-Only Access)</option>
+            <option value="marketing_manager">Marketing Manager (Requires Admin Approval)</option>
+            <option value="inventory_manager">Inventory Manager (Requires Admin Approval)</option>
+            <option value="campaign_approver">Campaign Approver (Requires Admin Approval)</option>
+          </select>
+        </label>
+        <div class="role-safety-note">
+          New self-registered accounts start with the <strong>Business Analyst</strong> (read-only) role. Elevated role requests are reviewed and approved by an administrator.
+        </div>
+        <div id="signup-error" class="alert alert-danger hidden" role="alert" aria-live="polite"></div>
+        <div id="signup-success" class="alert alert-success hidden" role="status" aria-live="polite"></div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account &amp; Sign In</button>
+      </form>
+
+      <div class="portal-switch-row">
+        <span class="muted" style="font-size:12px;">Administrator?</span>
+        <button type="button" id="go-admin-login-btn" class="btn btn-secondary btn-sm">Admin Login Portal &rarr;</button>
+      </div>
+
+      <div id="demo-accounts-section" class="demo-accounts hidden">
+        <div class="demo-header">Optional Development Demo Access (Non-Production)</div>
+        <p class="demo-note">Enabled only when <code>PROMOSYNC_ENABLE_DEMO_LOGIN=true</code> in development.</p>
+        <div class="demo-grid" id="demo-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Admin Login Portal (/admin-login) -->
+  <div id="admin-login-screen" class="auth-screen admin-portal-bg hidden">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark admin-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+            <path d="M18 5L7.5 30H12.2L15.1 22.8H20.9L23.8 30H28.5L18 5Z" fill="#ffffff"/>
+            <path d="M13.5 19.2L18 11.4L22.5 19.2H13.5Z" fill="#1e1b4b"/>
+            <rect x="13.2" y="20.4" width="9.6" height="2.4" rx="1.2" fill="#d4af5a"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Aureva — Admin Portal</h1>
+          <p class="tagline">Restricted Administrator Authentication</p>
+        </div>
+      </div>
+      <div class="alert alert-danger" style="background:#fffbeb;border-color:#fde68a;color:#92400e;margin-bottom:14px;">
+        Authorized administrators only. Standard user accounts (Marketing, Inventory, Approver, Analyst) are rejected on this portal.
+      </div>
+      <form id="admin-login-form" class="auth-form">
+        <label for="admin-login-username">
+          Admin Username or Email
+          <input type="text" id="admin-login-username" placeholder="e.g. teams" required autocomplete="username" />
+        </label>
+        <label for="admin-login-password">
+          Admin Password
+          <input type="password" id="admin-login-password" placeholder="Enter admin password" required autocomplete="current-password" />
+        </label>
+        <div id="admin-login-error" class="alert alert-danger hidden" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In to Admin Console</button>
+      </form>
+      <div class="portal-switch-row">
+        <button type="button" id="back-user-login-btn" class="btn btn-secondary btn-sm">&larr; Back to Standard Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mandatory First-Login / Temporary Password Change Gate -->
+  <div id="force-password-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+            <path d="M18 5L7.5 30H12.2L15.1 22.8H20.9L23.8 30H28.5L18 5Z" fill="#ffffff"/>
+            <path d="M13.5 19.2L18 11.4L22.5 19.2H13.5Z" fill="#0b1220"/>
+            <rect x="13.2" y="20.4" width="9.6" height="2.4" rx="1.2" fill="#d4af5a"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Password Update Required</h1>
+          <p class="tagline" id="force-pw-user-label">Security Policy Enforcement</p>
+        </div>
+      </div>
+      <p class="auth-subtitle">
+        You are signed in with an initial or temporary password. You must set a new strong password before accessing Aureva.
+      </p>
+      <form id="force-password-form" class="auth-form">
+        <label for="force-current-pw">
+          Current / Initial Password
+          <input type="password" id="force-current-pw" required autocomplete="current-password" />
+        </label>
+        <label for="force-new-pw">
+          New Password (min 8 chars, upper, lower &amp; number)
+          <input type="password" id="force-new-pw" required minlength="8" maxlength="128" autocomplete="new-password" />
+        </label>
+        <label for="force-confirm-pw">
+          Confirm New Password
+          <input type="password" id="force-confirm-pw" required minlength="8" maxlength="128" autocomplete="new-password" />
+        </label>
+        <div id="force-pw-error" class="alert alert-danger hidden" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn btn-primary btn-full">Update Password &amp; Continue</button>
+      </form>
+      <div class="portal-switch-row">
+        <button type="button" id="force-pw-logout-btn" class="btn btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="22" height="22" fill="none">
+            <path d="M18 5L7.5 30H12.2L15.1 22.8H20.9L23.8 30H28.5L18 5Z" fill="#ffffff"/>
+            <path d="M13.5 19.2L18 11.4L22.5 19.2H13.5Z" fill="#0b1220"/>
+            <rect x="13.2" y="20.4" width="9.6" height="2.4" rx="1.2" fill="#d4af5a"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Aureva</div>
+          <div class="brand-sub">Clarity for every retail decision</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-tabs">
+        <button class="nav-item active" data-tab="overview">Executive Overview</button>
+        <button class="nav-item" data-tab="optimizer">Promotion Optimizer</button>
+        <button class="nav-item" data-tab="inventory">Inventory &amp; Demand</button>
+        <button class="nav-item" data-tab="campaigns">Campaign Approvals</button>
+        <button class="nav-item" data-tab="customers">Customer Intelligence</button>
+        <button class="nav-item" data-tab="ml">ML Model Evaluation</button>
+        <button class="nav-item" data-tab="assistant">RAG &amp; Knowledge Graph</button>
+        <button class="nav-item" data-tab="audit">Audit &amp; Governance</button>
+        <button class="nav-item hidden" id="nav-admin-users" data-tab="users">User Management</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-name" id="current-user-name">-</div>
+          <div class="user-role" id="current-user-role">-</div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Executive Overview</h2>
+          <p id="page-subtitle" class="muted">Real-time database telemetry, inventory alignment, and forecast governance.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill status-ok" id="system-status-pill">Local SQLite + RF Active</span>
+          <button id="refresh-tab-btn" class="btn btn-secondary btn-sm">Refresh Data</button>
+        </div>
+      </header>
+
+      <div id="toast-banner" class="toast hidden"></div>
+
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div id="forecast-notice" class="notice-banner"></div>
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Category Historical Revenue (INR)</h3>
+              <span class="badge badge-neutral">Realized Synthetic History</span>
+            </div>
+            <div id="chart-category-revenue" class="chart-box"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Regional Physical vs Reserved Stock</h3>
+              <span class="badge badge-neutral">Live SQLite Inventory</span>
+            </div>
+            <div id="chart-regional-stock" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Optimizer Decisions</h3>
+              <span class="badge badge-info">Dynamic Recommendations</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU / Product</th>
+                    <th>City &amp; Segment</th>
+                    <th>Decision</th>
+                    <th>Disc %</th>
+                    <th>Proj. Inc. Profit</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-recs-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Live Update &amp; Recalculation Stream</h3>
+              <span class="badge badge-neutral">Real-Time Events</span>
+            </div>
+            <div id="overview-events-list" class="event-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROMOTION OPTIMIZER -->
+      <section id="tab-optimizer" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Constraint-Based Promotion &amp; Inventory Alignment Planner</h3>
+            <span class="badge badge-info">Random Forest 7-Day Forecast + Guardrails</span>
+          </div>
+          <form id="optimizer-form" class="form-grid">
+            <label>
+              Product SKU
+              <select id="opt-product" required></select>
+            </label>
+            <label>
+              Target Region / City
+              <select id="opt-region" required></select>
+            </label>
+            <label>
+              Customer Segment
+              <select id="opt-segment" required></select>
+            </label>
+            <label>
+              Season
+              <select id="opt-season">
+                <option value="Festive Shopping">Festive Shopping (1.32x)</option>
+                <option value="Diwali">Diwali (1.48x)</option>
+                <option value="Sankranti">Sankranti (1.28x)</option>
+                <option value="Christmas">Christmas (1.25x)</option>
+                <option value="Summer Sale">Summer Sale (1.22x)</option>
+                <option value="Regular">Regular (1.00x)</option>
+              </select>
+            </label>
+            <label>
+              Marketing Cost (INR)
+              <input type="number" id="opt-mkt-cost" value="2500" min="0" max="200000" step="100" />
+            </label>
+            <label>
+              Start Date (7-Day Window)
+              <input type="date" id="opt-start-date" value="2026-12-16" required />
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="opt-clearance" />
+              Allow Excess-Stock Clearance Override (up to 50% cap)
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Run Optimization</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="optimizer-results" class="hidden">
+          <div id="opt-decision-banner" class="decision-banner"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Sellable Inventory Budget &amp; Demand Drivers</h3>
+                <span class="badge badge-neutral">No Double-Counting</span>
+              </div>
+              <div id="opt-inventory-breakdown" class="breakdown-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Discount Sweep: Incremental Profit &amp; Demand</h3>
+                <span class="badge badge-info">0% – 50% Candidates</span>
+              </div>
+              <div id="chart-optimizer-sweep" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>All Candidate Discount Tiers &amp; Business Guardrails</h3>
+              <div id="opt-propose-box"></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Discount</th>
+                    <th>Net Price</th>
+                    <th>Margin %</th>
+                    <th>Expected Units</th>
+                    <th>Conservative Units</th>
+                    <th>Fulfilled</th>
+                    <th>Inc. Profit (INR)</th>
+                    <th>Guardrail Status &amp; Rationale</th>
+                  </tr>
+                </thead>
+                <tbody id="opt-candidates-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INVENTORY & DEMAND -->
+      <section id="tab-inventory" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Simulate Regional Demand Signal</h3>
+              <span class="badge badge-warning">Triggers Dynamic Recalculation</span>
+            </div>
+            <form id="demand-signal-form" class="form-grid-compact">
+              <label>
+                Region / City
+                <select id="ds-region"></select>
+              </label>
+              <label>
+                Category
+                <select id="ds-category">
+                  <option>Electronics</option>
+                  <option>Smartphones</option>
+                  <option>Accessories</option>
+                  <option>Fashion</option>
+                  <option>Grocery</option>
+                  <option>Home appliances</option>
+                  <option>Personal care</option>
+                  <option>Sports</option>
+                  <option>Footwear</option>
+                </select>
+              </label>
+              <label>
+                Demand Index (0.2 – 3.5)
+                <input type="number" id="ds-index" step="0.05" min="0.2" max="3.5" value="1.35" />
+              </label>
+              <label>
+                Seasonal Multiplier
+                <input type="number" id="ds-seas-mult" step="0.05" min="0.5" max="3.0" value="1.48" />
+              </label>
+              <label>
+                Season Name
+                <select id="ds-season">
+                  <option value="Diwali">Diwali</option>
+                  <option value="Festive Shopping">Festive Shopping</option>
+                  <option value="Sankranti">Sankranti</option>
+                  <option value="Christmas">Christmas</option>
+                  <option value="Summer Sale">Summer Sale</option>
+                  <option value="Regular">Regular</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm">Update Demand &amp; Recalculate</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Inventory Filter &amp; Stock Alerts</h3>
+              <span class="badge badge-neutral">Optimistic Version Locking</span>
+            </div>
+            <div class="filter-row">
+              <select id="inv-filter-region"><option value="">All Regions</option></select>
+              <select id="inv-filter-status">
+                <option value="">All Stock Statuses</option>
+                <option value="LOW_STOCK">LOW_STOCK</option>
+                <option value="HEALTHY">HEALTHY</option>
+                <option value="EXCESS_STOCK">EXCESS_STOCK</option>
+              </select>
+              <input type="text" id="inv-filter-search" placeholder="Search SKU or name..." />
+              <button id="inv-filter-btn" class="btn btn-secondary btn-sm">Filter</button>
+            </div>
+            <p class="muted small-note">
+              Adjusting physical stock or safety stock uses version-checked updates and automatically recalculates affected promotion recommendations.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>SKU-Region Inventory Ledger</h3>
+            <span class="badge badge-neutral" id="inv-count-badge">0 rows</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>City</th>
+                  <th>Physical</th>
+                  <th>Reserved</th>
+                  <th>Safety</th>
+                  <th>Status</th>
+                  <th>Ver</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CAMPAIGN APPROVALS -->
+      <section id="tab-campaigns" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Campaign Approval &amp; Stock Reservation Workflow</h3>
+            <div class="filter-row-inline">
+              <select id="camp-filter-status">
+                <option value="">All Statuses</option>
+                <option value="PENDING_APPROVAL">PENDING_APPROVAL</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REJECTED">REJECTED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+            </div>
+          </div>
+          <p class="muted small-note">
+            Approving a campaign atomically reserves inventory and enforces overlap checks. Rejecting or cancelling releases reserved stock. Forecast metrics are synthetic 7-day projections until real-world outcomes are recorded.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code &amp; Name</th>
+                  <th>SKU / City / Segment</th>
+                  <th>Disc &amp; Dates</th>
+                  <th>Forecast (Syn.) vs Realized</th>
+                  <th>Reserved</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="campaigns-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CUSTOMER INTELLIGENCE -->
+      <section id="tab-customers" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Customer Segmentation (RFM + K-Means Diagnostics)</h3>
+            <span class="badge badge-info" id="kmeans-badge">Loading...</span>
+          </div>
+          <div id="segments-grid" class="segments-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Segment-Product Affinity Matrix</h3>
+            <select id="aff-filter-segment"><option value="">All Segments</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Affinity Score</th>
+                  <th>Purchase Share</th>
+                  <th>Co-Purchase SKU</th>
+                </tr>
+              </thead>
+              <tbody id="affinity-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ML MODEL EVALUATION -->
+      <section id="tab-ml" class="tab-panel">
+        <div class="kpi-grid" id="ml-metrics-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Random Forest vs Historical Baseline (Held-Out Test)</h3>
+              <span class="badge badge-info" id="ml-version-badge">-</span>
+            </div>
+            <div id="ml-comparison-box" class="breakdown-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Global Feature Importances</h3>
+              <span class="badge badge-warning">Global Info (Not Causal)</span>
+            </div>
+            <div id="chart-ml-importance" class="chart-box"></div>
+            <p class="muted small-note" id="ml-importance-disclaimer"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: RAG & KNOWLEDGE GRAPH ASSISTANT -->
+      <section id="tab-assistant" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Evidence-Based Retail Business Assistant</h3>
+              <span class="badge badge-info">TF-IDF RAG + Guardrails + Live DB</span>
+            </div>
+            <form id="assistant-form" class="assistant-form" novalidate>
+              <div class="form-grid-3">
+                <select id="ast-product" aria-label="Optional Focus SKU"><option value="">Optional: Focus SKU</option></select>
+                <select id="ast-region" aria-label="Optional Focus City"><option value="">Optional: Focus City</option></select>
+                <select id="ast-segment" aria-label="Optional Focus Segment"><option value="">Optional: Focus Segment</option></select>
+              </div>
+              <textarea id="ast-query" rows="3" aria-label="Assistant question" placeholder="Ask about margin guardrails, Diwali demand in Mumbai, excess stock clearance, or focused SKU strategy..."></textarea>
+              <div id="assistant-error" class="alert alert-danger hidden" role="alert" aria-live="polite"></div>
+              <div class="assistant-actions">
+                <button type="submit" id="ast-submit-btn" class="btn btn-primary">Ask Assistant</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ast-sample-policy">Sample: Margin &amp; Stockout Rules</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="ast-sample-injection">Test AI Guardrail (Injection)</button>
+              </div>
+            </form>
+            <div id="assistant-response" class="assistant-response hidden" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Retail Knowledge Graph Explorer</h3>
+              <span class="badge badge-neutral" id="graph-engine-badge">NetworkX</span>
+            </div>
+            <div class="filter-row">
+              <input type="text" id="graph-query-input" value="Mumbai Electronics Diwali" placeholder="Search city, category, segment, or SKU..." />
+              <button id="graph-query-btn" class="btn btn-secondary btn-sm">Explore Subgraph</button>
+            </div>
+            <div id="graph-canvas-box" class="chart-box"></div>
+            <div id="graph-facts-list" class="facts-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: AUDIT & GOVERNANCE -->
+      <section id="tab-audit" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Security &amp; Operational Audit Trail</h3>
+            <div class="filter-row-inline">
+              <select id="audit-filter-severity">
+                <option value="">All Severities</option>
+                <option value="SECURITY_BLOCK">SECURITY_BLOCK</option>
+                <option value="WARNING">WARNING</option>
+                <option value="INFO">INFO</option>
+              </select>
+              <button id="dev-reset-btn" class="btn btn-danger-outline btn-sm hidden">Admin: Reset Demo Data</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Actor</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Severity</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: ADMIN USER MANAGEMENT -->
+      <section id="tab-users" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Create User Account (Admin Only)</h3>
+            <span class="badge badge-info">Requires Password Change on First Login</span>
+          </div>
+          <form id="admin-create-user-form" class="form-grid">
+            <label>
+              Full Name
+              <input type="text" id="acu-fullname" placeholder="e.g. Sneha Kulkarni" required minlength="2" maxlength="120" />
+            </label>
+            <label>
+              Username
+              <input type="text" id="acu-username" placeholder="e.g. sneha.mkt" required minlength="3" maxlength="64" />
+            </label>
+            <label>
+              Work Email
+              <input type="email" id="acu-email" placeholder="sneha@retail.in" required maxlength="160" />
+            </label>
+            <label>
+              Assign Role
+              <select id="acu-role">
+                <option value="business_analyst">business_analyst</option>
+                <option value="marketing_manager">marketing_manager</option>
+                <option value="inventory_manager">inventory_manager</option>
+                <option value="campaign_approver">campaign_approver</option>
+                <option value="admin">admin</option>
+              </select>
+            </label>
+            <label>
+              Temporary Password
+              <input type="password" id="acu-password" placeholder="Min 8 chars, upper, lower, digit" required minlength="8" maxlength="128" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Account</button>
+            </div>
+          </form>
+          <div id="acu-error" class="alert alert-danger hidden" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Registered Accounts &amp; Role Approvals</h3>
+            <span class="badge badge-neutral" id="users-count-badge">0 users</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name &amp; Email</th>
+                  <th>Requested Role</th>
+                  <th>Assigned Role</th>
+                  <th>Status / Security</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Admin Reset User Access Modal -->
+  <div id="reset-access-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Reset User Access</h3>
+      <p id="reset-access-subtitle" class="muted"></p>
+      <form id="reset-access-form" class="auth-form">
+        <input type="hidden" id="reset-access-uid" />
+        <label>
+          New Temporary Password (min 8 chars, upper, lower, digit)
+          <input type="password" id="reset-access-pw" required minlength="8" maxlength="128" />
+        </label>
+        <div id="reset-access-error" class="alert alert-danger hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="reset-access-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reset Password &amp; Revoke Sessions</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Inventory Edit Modal -->
+  <div id="inv-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Adjust Inventory Stock (Version-Locked)</h3>
+      <p id="inv-modal-subtitle" class="muted"></p>
+      <form id="inv-modal-form" class="auth-form">
+        <input type="hidden" id="inv-modal-id" />
+        <input type="hidden" id="inv-modal-version" />
+        <label>
+          Physical Stock
+          <input type="number" id="inv-modal-physical" min="0" required />
+        </label>
+        <label>
+          Safety Stock
+          <input type="number" id="inv-modal-safety" min="0" required />
+        </label>
+        <label>
+          Adjustment Reason
+          <input type="text" id="inv-modal-note" value="Replenishment / Cycle count update" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="inv-modal-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Recalculate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
